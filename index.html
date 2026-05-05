@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Nova Salud - Sistema Web</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#eef1f5;display:flex;color:#222}
+.sidebar{width:260px;height:100vh;background:linear-gradient(180deg,#071b63,#0b2345);color:white;position:fixed;left:0;top:0;padding:20px 15px}
+.logo{background:white;color:#071b63;padding:18px;border-radius:10px;text-align:center;font-weight:bold;font-size:24px}
+.logo span{color:#0b9b3f;font-size:18px}
+.menu{margin-top:25px}
+.menu button{width:100%;background:none;border:none;color:white;padding:14px;text-align:left;font-size:16px;border-radius:8px;margin-bottom:6px;cursor:pointer}
+.menu button:hover,.menu button.activo{background:#1f55e6}
+.perfil{position:absolute;bottom:25px;left:20px;right:20px;border-top:1px solid rgba(255,255,255,0.2);padding-top:20px;font-size:14px}
+.contenido{margin-left:260px;width:calc(100% - 260px);padding:25px}
+.titulo,.card{background:white;padding:20px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,0.1);margin-bottom:20px}
+.titulo h1,.card h2,.card h3{color:#071b63}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.numero{font-size:30px;font-weight:bold;margin-top:10px}
+section{display:none}
+section.activo{display:block}
+.formulario{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+input,select{padding:11px;border:1px solid #bbb;border-radius:8px;width:100%}
+button{padding:11px 16px;border:none;border-radius:8px;background:#071b63;color:white;cursor:pointer;font-weight:bold}
+button:hover{background:#1234aa}
+.btn-rojo{background:#b91c1c}
+table{width:100%;border-collapse:collapse;margin-top:15px;background:white}
+th{background:#071b63;color:white}
+th,td{border:1px solid #ddd;padding:10px;text-align:center}
+.alerta{background:#fff3cd;color:#856404;padding:12px;border-radius:8px;margin:8px 0}
+.bajo{color:red;font-weight:bold}
+.ok{color:green;font-weight:bold}
+.detalle{background:#f8fafc;padding:12px;border-radius:10px;margin:8px 0}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">
+        ✚ NOVA SALUD<br>
+        <span>BOTICA</span>
+    </div>
+
+    <div class="menu">
+        <button class="activo" onclick="mostrar('dashboard', this)">🏠 Dashboard</button>
+        <button onclick="mostrar('inventario', this)">📦 Inventario</button>
+        <button onclick="mostrar('ventas', this)">🛒 Ventas</button>
+        <button onclick="mostrar('clientes', this)">👥 Clientes</button>
+        <button onclick="mostrar('proveedores', this)">🚚 Proveedores</button>
+        <button onclick="mostrar('alertas', this)">🔔 Alertas</button>
+        <button onclick="mostrar('reportes', this)">📊 Reportes</button>
+        <button onclick="mostrar('usuarios', this)">👤 Usuarios</button>
+        <button onclick="mostrar('configuracion', this)">⚙ Configuración</button>
+    </div>
+
+    <div class="perfil" id="perfilUsuario"></div>
+</div>
+
+<div class="contenido">
+
+<div class="titulo">
+    <h1>Sistema de Gestión de Inventario y Ventas</h1>
+    <p>Botica Nova Salud</p>
+</div>
+
+<section id="dashboard" class="activo">
+    <div class="cards">
+        <div class="card"><h3>Productos</h3><div class="numero" id="totalProductos">0</div></div>
+        <div class="card"><h3>Ventas</h3><div class="numero" id="totalVentas">0</div></div>
+        <div class="card"><h3>Bajo stock</h3><div class="numero" id="totalAlertas">0</div></div>
+        <div class="card"><h3>Ingresos</h3><div class="numero" id="totalIngresos">S/ 0.00</div></div>
+    </div>
+
+    <div class="card">
+        <h2>Resumen del sistema</h2>
+        <p>Este software web permite gestionar inventario, registrar ventas, controlar alertas de bajo stock y mejorar la atención al cliente.</p>
+    </div>
+</section>
+
+<section id="inventario">
+    <div class="card">
+        <h2>Inventario de productos</h2>
+
+        <div class="formulario">
+            <input id="nombre" placeholder="Producto">
+
+            <select id="categoria" onchange="mostrarProductos()">
+                <option value="">Seleccionar categoría</option>
+                <option value="Analgésico">Analgésico</option>
+                <option value="Antibiótico">Antibiótico</option>
+                <option value="Antigripal">Antigripal</option>
+                <option value="Jarabe">Jarabe</option>
+                <option value="Vitaminas">Vitaminas</option>
+                <option value="Gastrointestinal">Gastrointestinal</option>
+                <option value="Dermatológico">Dermatológico</option>
+                <option value="Antiinflamatorio">Antiinflamatorio</option>
+                <option value="Suplemento">Suplemento</option>
+                <option value="Higiene">Higiene</option>
+            </select>
+
+            <input id="stock" type="number" placeholder="Stock">
+            <input id="precio" type="number" placeholder="Precio">
+            <input id="proveedor" placeholder="Proveedor">
+        </div>
+
+        <br>
+        <button onclick="agregarProducto()">Agregar producto</button>
+        <br><br>
+
+        <input id="buscar" placeholder="Buscar por producto, código, categoría, proveedor o estado..." onkeyup="mostrarProductos()">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Stock</th>
+                    <th>Precio</th>
+                    <th>Proveedor</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="tablaProductos"></tbody>
+        </table>
+    </div>
+</section>
+
+<section id="ventas">
+    <div class="card">
+        <h2>Registrar venta</h2>
+
+        <div class="formulario">
+            <select id="productoVenta"></select>
+            <input id="cantidadVenta" type="number" placeholder="Cantidad">
+            <input id="clienteVenta" placeholder="Cliente" value="Cliente General">
+            <button onclick="registrarVenta()">Registrar venta</button>
+        </div>
+
+        <h3 id="montoVenta">Total: S/ 0.00</h3>
+    </div>
+</section>
+
+<section id="clientes">
+    <div class="card">
+        <h2>Clientes</h2>
+        <div id="listaClientes"></div>
+    </div>
+</section>
+
+<section id="proveedores">
+    <div class="card">
+        <h2>Proveedores</h2>
+        <div id="listaProveedores"></div>
+    </div>
+</section>
+
+<section id="alertas">
+    <div class="card">
+        <h2>Alertas importantes</h2>
+        <div id="listaAlertas"></div>
+    </div>
+</section>
+
+<section id="reportes">
+    <div class="card">
+        <h2>Reporte de ventas</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Total</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody id="tablaVentas"></tbody>
+        </table>
+    </div>
+</section>
+
+<section id="usuarios">
+    <div class="card">
+        <h2>Usuarios</h2>
+        <div id="datosUsuario"></div>
+    </div>
+</section>
+
+<section id="configuracion">
+    <div class="card">
+        <h2>Configuración</h2>
+        <p><b>Botica:</b> Nova Salud</p>
+        <p><b>Moneda:</b> S/</p>
+        <p><b>Stock mínimo:</b> 8 unidades</p>
+        <button class="btn-rojo" onclick="reiniciar()">Reiniciar datos</button>
+    </div>
+</section>
+
+</div>
+
+<script>
+const sistema = {
+    botica: "Nova Salud",
+    usuario: {
+        nombre: "Ariana Almeida Ramos",
+        rol: "Administrador",
+        telefono: "934 420 851"
+    },
+    configuracion: {
+        moneda: "S/",
+        stockMinimo: 8
+    },
+    productos: [
+        {codigo:"MED001", nombre:"Paracetamol 500mg", categoria:"Analgésico", stock:8, precio:2.50, proveedor:"Farma Perú", estado:"Activo"},
+        {codigo:"MED002", nombre:"Ibuprofeno 400mg", categoria:"Analgésico", stock:20, precio:3.00, proveedor:"Distribuidora Sur", estado:"Activo"},
+        {codigo:"MED003", nombre:"Amoxicilina 500mg", categoria:"Antibiótico", stock:5, precio:4.50, proveedor:"Medicamentos del Sur", estado:"Activo"},
+        {codigo:"MED004", nombre:"Loratadina 10mg", categoria:"Antigripal", stock:15, precio:1.80, proveedor:"Farma Perú", estado:"Activo"},
+        {codigo:"MED005", nombre:"Vitamina C", categoria:"Vitaminas", stock:6, precio:2.20, proveedor:"Distribuidora Sur", estado:"Activo"}
+    ],
+    clientes: [
+        {id:"C001", nombre:"Cliente General", telefono:"No registrado", tipo:"Atención en mostrador"},
+        {id:"C002", nombre:"Cliente frecuente", telefono:"No registrado", tipo:"Compra recurrente"}
+    ],
+    proveedores: [
+        {id:"P001", nombre:"Farma Perú", contacto:"987654321"},
+        {id:"P002", nombre:"Distribuidora Sur", contacto:"912345678"},
+        {id:"P003", nombre:"Medicamentos del Sur", contacto:"956789123"}
+    ]
+};
+
+let productos = JSON.parse(localStorage.getItem("productos")) || sistema.productos;
+let ventas = JSON.parse(localStorage.getItem("ventas")) || [];
+
+function guardar(){
+    localStorage.setItem("productos", JSON.stringify(productos));
+    localStorage.setItem("ventas", JSON.stringify(ventas));
+}
+
+function mostrar(id, boton){
+    document.querySelectorAll("section").forEach(s => s.classList.remove("activo"));
+    document.getElementById(id).classList.add("activo");
+
+    document.querySelectorAll(".menu button").forEach(b => b.classList.remove("activo"));
+    boton.classList.add("activo");
+
+    actualizarTodo();
+}
+
+function agregarProducto(){
+    let nombre = document.getElementById("nombre").value.trim();
+    let categoria = document.getElementById("categoria").value.trim();
+    let stock = parseInt(document.getElementById("stock").value);
+    let precio = parseFloat(document.getElementById("precio").value);
+    let proveedor = document.getElementById("proveedor").value.trim();
+
+    if(nombre === "" || categoria === "" || proveedor === "" || isNaN(stock) || isNaN(precio)){
+        alert("Completa todos los campos");
+        return;
+    }
+
+    let codigo = "MED" + String(productos.length + 1).padStart(3, "0");
+
+    productos.push({codigo,nombre,categoria,stock,precio,proveedor,estado:"Activo"});
+
+    guardar();
+    actualizarTodo();
+
+    document.getElementById("nombre").value = "";
+    document.getElementById("categoria").value = "";
+    document.getElementById("stock").value = "";
+    document.getElementById("precio").value = "";
+    document.getElementById("proveedor").value = "";
+
+    alert("Producto agregado correctamente");
+}
+
+function registrarVenta(){
+    let index = document.getElementById("productoVenta").value;
+    let cantidad = parseInt(document.getElementById("cantidadVenta").value);
+    let cliente = document.getElementById("clienteVenta").value.trim();
+
+    if(isNaN(cantidad) || cantidad <= 0){
+        alert("Ingrese una cantidad válida");
+        return;
+    }
+
+    let producto = productos[index];
+
+    if(cantidad > producto.stock){
+        alert("No hay stock suficiente");
+        return;
+    }
+
+    producto.stock -= cantidad;
+
+    let total = cantidad * producto.precio;
+
+    ventas.push({
+        id: "V" + String(ventas.length + 1).padStart(3, "0"),
+        producto: producto.nombre,
+        cantidad: cantidad,
+        precio: producto.precio,
+        total: total,
+        cliente: cliente || "Cliente General",
+        fecha: new Date().toLocaleString()
+    });
+
+    document.getElementById("montoVenta").innerText = "Total: " + sistema.configuracion.moneda + " " + total.toFixed(2);
+    document.getElementById("cantidadVenta").value = "";
+
+    guardar();
+    actualizarTodo();
+
+    alert("Venta registrada correctamente");
+}
+
+function actualizarTodo(){
+    mostrarUsuario();
+    mostrarProductos();
+    cargarProductosVenta();
+    mostrarAlertas();
+    mostrarVentas();
+    mostrarDashboard();
+    mostrarClientes();
+    mostrarProveedores();
+}
+
+function mostrarUsuario(){
+    document.getElementById("perfilUsuario").innerHTML = `
+        <b>${sistema.usuario.nombre}</b><br>
+        ${sistema.usuario.rol}<br>
+        Tel: ${sistema.usuario.telefono}<br>
+        🟢 En línea
+    `;
+
+    document.getElementById("datosUsuario").innerHTML = `
+        <p><b>Nombre:</b> ${sistema.usuario.nombre}</p>
+        <p><b>Rol:</b> ${sistema.usuario.rol}</p>
+        <p><b>Teléfono:</b> ${sistema.usuario.telefono}</p>
+        <p><b>Estado:</b> En línea</p>
+    `;
+}
+
+function mostrarProductos(){
+    let tabla = document.getElementById("tablaProductos");
+    let buscar = document.getElementById("buscar") ? document.getElementById("buscar").value.toLowerCase().trim() : "";
+    let categoriaSeleccionada = document.getElementById("categoria").value.toLowerCase().trim();
+
+    tabla.innerHTML = "";
+
+    productos
+    .filter(p => {
+        let estadoTexto = p.stock <= sistema.configuracion.stockMinimo ? "bajo stock" : "disponible";
+
+        let coincideBusqueda =
+            p.codigo.toLowerCase().includes(buscar) ||
+            p.nombre.toLowerCase().includes(buscar) ||
+            p.categoria.toLowerCase().includes(buscar) ||
+            p.proveedor.toLowerCase().includes(buscar) ||
+            p.stock.toString().includes(buscar) ||
+            p.precio.toString().includes(buscar) ||
+            estadoTexto.includes(buscar);
+
+        let coincideCategoria =
+            categoriaSeleccionada === "" ||
+            p.categoria.toLowerCase() === categoriaSeleccionada;
+
+        return coincideBusqueda && coincideCategoria;
+    })
+    .forEach(p => {
+        let estado = p.stock <= sistema.configuracion.stockMinimo 
+        ? "<span class='bajo'>Bajo stock</span>" 
+        : "<span class='ok'>Disponible</span>";
+
+        tabla.innerHTML += `
+        <tr>
+            <td>${p.codigo}</td>
+            <td>${p.nombre}</td>
+            <td>${p.categoria}</td>
+            <td>${p.stock}</td>
+            <td>${sistema.configuracion.moneda} ${p.precio.toFixed(2)}</td>
+            <td>${p.proveedor}</td>
+            <td>${estado}</td>
+        </tr>`;
+    });
+
+    if(tabla.innerHTML === ""){
+        tabla.innerHTML = `
+        <tr>
+            <td colspan="7">No se encontraron productos</td>
+        </tr>`;
+    }
+}
+function cargarProductosVenta(){
+    let select = document.getElementById("productoVenta");
+    select.innerHTML = "";
+
+    productos.forEach((p,i) => {
+        select.innerHTML += `<option value="${i}">${p.nombre} - Stock: ${p.stock}</option>`;
+    });
+}
+
+function mostrarAlertas(){
+    let lista = document.getElementById("listaAlertas");
+    lista.innerHTML = "";
+
+    let alertas = productos.filter(p => p.stock <= sistema.configuracion.stockMinimo);
+
+    if(alertas.length === 0){
+        lista.innerHTML = "<p>No hay productos con bajo stock.</p>";
+    }
+
+    alertas.forEach(p => {
+        lista.innerHTML += `<div class="alerta">⚠ ${p.nombre} tiene bajo stock. Stock actual: ${p.stock}</div>`;
+    });
+}
+
+function mostrarVentas(){
+    let tabla = document.getElementById("tablaVentas");
+    tabla.innerHTML = "";
+
+    ventas.forEach((v,i) => {
+        tabla.innerHTML += `
+        <tr>
+            <td>${i+1}</td>
+            <td>${v.producto}</td>
+            <td>${v.cantidad}</td>
+            <td>${sistema.configuracion.moneda} ${v.total.toFixed(2)}</td>
+            <td>${v.cliente}</td>
+            <td>${v.fecha}</td>
+        </tr>`;
+    });
+}
+
+function mostrarDashboard(){
+    document.getElementById("totalProductos").innerText = productos.length;
+    document.getElementById("totalVentas").innerText = ventas.length;
+    document.getElementById("totalAlertas").innerText = productos.filter(p => p.stock <= sistema.configuracion.stockMinimo).length;
+
+    let ingresos = ventas.reduce((s,v) => s + v.total, 0);
+    document.getElementById("totalIngresos").innerText = sistema.configuracion.moneda + " " + ingresos.toFixed(2);
+}
+
+function mostrarClientes(){
+    let lista = document.getElementById("listaClientes");
+    lista.innerHTML = "";
+
+    sistema.clientes.forEach(c => {
+        lista.innerHTML += `
+        <div class="detalle">
+            <b>${c.nombre}</b><br>
+            Teléfono: ${c.telefono}<br>
+            Tipo: ${c.tipo}
+        </div>`;
+    });
+}
+
+function mostrarProveedores(){
+    let lista = document.getElementById("listaProveedores");
+    lista.innerHTML = "";
+
+    sistema.proveedores.forEach(p => {
+        lista.innerHTML += `
+        <div class="detalle">
+            <b>${p.nombre}</b><br>
+            Contacto: ${p.contacto}
+        </div>`;
+    });
+}
+
+function reiniciar(){
+    localStorage.clear();
+    location.reload();
+}
+
+actualizarTodo();
+</script>
+
+</body>
+</html>
